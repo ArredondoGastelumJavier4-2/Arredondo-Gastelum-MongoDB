@@ -1,0 +1,73 @@
+# =========================
+# ENV / SECRETS
+# =========================
+.env
+.env.*
+*.env
+
+# =========================
+# PYTHON
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# =========================
+# DJANGO
+# =========================
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+
+# Archivos de migraciones compiladas
+*/migrations/__pycache__/
+
+# =========================
+# VIRTUAL ENVIRONMENTS
+# =========================
+venv/
+env/
+ENV/
+.venv/
+
+# =========================
+# IDEs / EDITORS
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# OS FILES
+# =========================
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# =========================
+# LOGS
+# =========================
+*.log
+
+# =========================
+# NODE / FRONT (por si luego usas JS)
+# =========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =========================
+# TEST / CACHE
+# =========================
+.coverage
+htmlcov/
+.pytest_cache/
+
+# =========================
+# TEMP
+# =========================
+*.tmp
+*.bak

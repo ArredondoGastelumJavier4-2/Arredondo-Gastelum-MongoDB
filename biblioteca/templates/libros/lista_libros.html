@@ -1,0 +1,58 @@
+<!-- ======================================== -->
+<!-- ARCHIVO: biblioteca/templates/biblioteca/lista_libros.html -->
+<!-- Catálogo completo de libros -->
+<!-- ======================================== -->
+
+{% extends 'libros/base.html' %}
+
+{% block title %}Catálogo de Libros{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>📖 Catálogo de Libros</h1>
+    <a href="{% url 'crear_libro' %}" class="btn btn-primary">➕ Agregar Nuevo Libro</a>
+</div>
+
+{% if libros_con_stats %}
+    <div class="row">
+        {% for item in libros_con_stats %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.libro.titulo }}</h5>
+                        <p class="card-text">
+                            <strong>Autor:</strong> {{ item.libro.autor }}<br>
+                            <strong>ISBN:</strong> {{ item.libro.isbn }}<br>
+                            <strong>Precio:</strong> ${{ item.libro.precio }}<br>
+                            <strong>Stock:</strong> {{ item.libro.stock }} unidades
+                        </p>
+                        
+                        <!-- Estadísticas de MongoDB -->
+                        <div class="d-flex justify-content-between mt-3">
+                            <span class="badge bg-info">👁️ {{ item.views }} vistas</span>
+                            <span class="badge bg-success">📚 {{ item.prestamos }} préstamos</span>
+                        </div>
+                        
+                        {% if item.calificacion > 0 %}
+                            <div class="mt-2">
+                                <span class="badge bg-warning text-dark">⭐ {{ item.calificacion }}/5.0</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'detalle_libro' item.libro.id %}" class="btn btn-sm btn-outline-primary">Ver Detalles</a>
+                        <a href="{% url 'editar_libro' item.libro.id %}" class="btn btn-sm btn-outline-secondary">✏️ Editar</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <h4>📭 No hay libros en el catálogo</h4>
+        <p>Comienza agregando tu primer libro al sistema.</p>
+        <a href="{% url 'crear_libro' %}" class="btn btn-primary">➕ Agregar Primer Libro</a>
+    </div>
+{% endif %}
+{% endblock %}

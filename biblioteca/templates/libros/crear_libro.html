@@ -1,0 +1,81 @@
+{% extends 'libros/base.html' %}
+
+{% block title %}Crear Libro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h2 class="mb-0">➕ Agregar Nuevo Libro a MongoDB Atlas</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="titulo" class="form-label">Título *</label>
+                            <input type="text" class="form-control" id="titulo" name="titulo" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="autor" class="form-label">Autor *</label>
+                            <input type="text" class="form-control" id="autor" name="autor" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="isbn" class="form-label">ISBN *</label>
+                            <input type="text" class="form-control" id="isbn" name="isbn" required>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="anio_publicacion" class="form-label">Año de Publicación *</label>
+                            <input type="number" class="form-control" id="anio_publicacion" name="anio_publicacion" required>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="categoria" class="form-label">Categoría *</label>
+                            <input type="text" class="form-control" id="categoria" name="categoria" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="4"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="disponible" class="form-label">Disponible</label>
+                            <select class="form-select" id="disponible" name="disponible">
+                                <option value="true" selected>Sí</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="copias_disponibles" class="form-label">Copias Disponibles *</label>
+                            <input type="number" class="form-control" id="copias_disponibles" name="copias_disponibles" value="1" required>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="calificacion" class="form-label">Calificación (1-5)</label>
+                            <input type="number" class="form-control" id="calificacion" name="calificacion" min="1" max="5" step="0.1" value="4.0">
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            💾 Guardar Libro en MongoDB
+                        </button>
+                        <a href="{% url 'listar_libros' %}" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

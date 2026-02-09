@@ -1,0 +1,138 @@
+<!-- ARCHIVO: biblioteca/templates/biblioteca/mis_prestamos.html -->
+{% extends 'biblioteca/base.html' %}
+
+{% block title %}Mis Préstamos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>📚 Mis Préstamos</h1>
+        <p class="text-muted">
+            <span class="badge badge-mysql">MySQL</span> + 
+            <span class="badge badge-mongodb">MongoDB</span>
+            Datos combinados de ambas bases de datos
+        </p>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> 
+    Total de préstamos: <strong>{{ total_prestamos }}</strong>
+</div>
+
+<div class="row">
+    {% for item in prestamos_completos %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header" 
+                 {% if item.prestamo.estado == 'ACTIVO' %}
+                     style="background-color: #28a745; color: white;"
+                 {% elif item.prestamo.estado == 'DEVUELTO' %}
+                     style="background-color: #6c757d; color: white;"
+                 {% else %}
+                     style="background-color: #dc3545; color: white;"
+                 {% endif %}>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>
+                        <strong>Préstamo #{{ item.prestamo.id }}</strong>
+                    </span>
+                    <span class="badge bg-light text-dark">
+                        {{ item.prestamo.estado }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Datos del Libro (MongoDB) -->
+                <div class="mb-3">
+                    <h5 class="card-title">
+                        <span class="badge badge-mongodb">MongoDB</span>
+                        {{ item.libro.titulo }}
+                    </h5>
+                    <p class="card-text mb-1">
+                        <strong>Autor:</strong> {{ item.libro.autor.nombre|default:"N/A" }}
+                    </p>
+                    <p class="card-text mb-1">
+                        <strong>Libro ID:</strong> 
+                        <span class="badge bg-info">{{ item.prestamo.libro_id }}</span>
+                        <small class="text-muted">(Campo común)</small>
+                    </p>
+                </div>
+                
+                <hr>
+                
+                <!-- Datos del Préstamo (MySQL) -->
+                <div>
+                    <p class="mb-1">
+                        <span class="badge badge-mysql">MySQL</span>
+                    </p>
+                    <p class="mb-1">
+                        <i class="bi bi-calendar-check"></i> 
+                        <strong>Fecha de préstamo:</strong> 
+                        {{ item.prestamo.fecha_prestamo|date:"d/m/Y H:i" }}
+                    </p>
+                    
+                    {% if item.prestamo.fecha_devolucion %}
+                    <p class="mb-1">
+                        <i class="bi bi-calendar-x"></i> 
+                        <strong>Fecha de devolución:</strong> 
+                        {{ item.prestamo.fecha_devolucion|date:"d/m/Y H:i" }}
+                    </p>
+                    {% else %}
+                    <p class="mb-1">
+                        <i class="bi bi-clock"></i> 
+                        <strong>Plazo:</strong> 
+                        {{ item.prestamo.dias_prestamo }} días
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if item.prestamo.estado == 'ACTIVO' %}
+            <div class="card-footer">
+                <form method="POST" action="{% url 'devolver_libro' item.prestamo.id %}" 
+                      onsubmit="return confirm('¿Seguro que deseas devolver este libro?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-arrow-return-left"></i> Devolver Libro
+                    </button>
+                </form>
+                <small class="text-muted d-block mt-2">
+                    Se actualizará MySQL y se restaurará stock en MongoDB
+                </small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-warning text-center">
+            <h4>📭 No tienes préstamos registrados</h4>
+            <p>Explora el catálogo y solicita tu primer libro.</p>
+            <a href="{% url 'listar_libros' %}" class="btn btn-primary">
+                Ver Catálogo
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Explicación del Flujo Híbrido -->
+<div class="card mt-4 border-info">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">🔍 ¿Cómo funciona esta vista híbrida?</h5>
+    </div>
+    <div class="card-body">
+        <ol>
+            <li><strong>MySQL:</strong> Se obtienen los préstamos con <code>Prestamo.objects.filter(usuario=tu_usuario)</code></li>
+            <li><strong>Para cada préstamo:</strong>
+                <ul>
+                    <li>Se lee el campo <code>libro_id</code> desde MySQL</li>
+                    <li>Se busca el libro en MongoDB usando: <code>libros.find_one({"libro_id": X})</code></li>
+                    <li>Se combinan: fechas (MySQL) + título/autor (MongoDB)</li>
+                </ul>
+            </li>
+            <li><strong>Resultado:</strong> Una vista con información de ambas bases de datos</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

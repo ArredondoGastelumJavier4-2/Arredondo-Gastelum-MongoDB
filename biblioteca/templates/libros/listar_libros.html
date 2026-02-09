@@ -1,0 +1,88 @@
+<!-- ARCHIVO: biblioteca/templates/biblioteca/listar_libros.html -->
+{% extends 'biblioteca/base.html' %}
+
+{% block title %}Catálogo de Libros{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>📚 Catálogo de Libros</h1>
+        <p class="text-muted">
+            <span class="badge badge-mongodb">MongoDB Atlas</span>
+            Libros almacenados en la nube
+        </p>
+    </div>
+    <div class="col-md-4">
+        <form method="GET" class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Buscar por título o autor..."
+                value="{{ query }}">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search"></i> Buscar
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i>
+    Total de libros encontrados: <strong>{{ total_libros }}</strong>
+</div>
+
+<div class="row">
+    {% for libro in libros %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-gradient"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h5 class="mb-0">
+                    <span class="badge bg-light text-dark">ID: {{ libro.libro_id }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">{{ libro.titulo }}</h5>
+                <p class="card-text">
+                    <strong>Autor:</strong> {{ libro.autor.nombre }}<br>
+                    {% if libro.autor.pais %}
+                    <small class="text-muted">{{ libro.autor.pais }}</small>
+                    {% endif %}
+                </p>
+
+                {% if libro.categorias %}
+                <div class="mb-2">
+                    {% for cat in libro.categorias %}
+                    <span class="badge bg-secondary">{{ cat }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mt-3">
+                    <p class="mb-1">
+                        <strong>Stock:</strong>
+                        {% if libro.stock > 0 %}
+                        <span class="badge bg-success">{{ libro.stock }} disponibles</span>
+                        {% else %}
+                        <span class="badge bg-danger">Agotado</span>
+                        {% endif %}
+                    </p>
+                    {% if libro.precio %}
+                    <p class="mb-1"><strong>Precio:</strong> ${{ libro.precio }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'detalle_libro' libro.libro_id %}" class="btn btn-primary btn-sm w-100">
+                    <i class="bi bi-eye"></i> Ver Detalles
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-warning text-center">
+            <h4>📭 No se encontraron libros</h4>
+            <p>Intenta con otra búsqueda o explora el catálogo completo.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
